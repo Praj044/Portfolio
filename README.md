@@ -1,9 +1,9 @@
-# Prajjwal Gupta — Earthbound / Orbital Systems
+# Prajjwal Gupta — Software Engineering Portfolio
 
-A responsive SDE portfolio with a draggable, canvas-drawn Earth and a satellite / mission-control visual theme.
+A responsive, single-page portfolio highlighting systems programming, backend engineering, applied ML and product development.
 
 ## Run locally
-Open `index.html` in a modern browser. The globe is drawn with Canvas and needs no 3D library or API key. Google Fonts load online.
+Open `index.html` in a modern browser. The page is a static HTML/CSS/JavaScript site; Google Fonts load online.
 
 ## Deploy with Vercel
 1. Import this repository: https://github.com/Praj044/Portfolio
@@ -19,11 +19,11 @@ Open `index.html` in a modern browser. The globe is drawn with Canvas and needs 
 - Email: p84610501@gmail.com
 
 ## Featured work
+- TraceIQ — API testing and regression detection: https://github.com/Praj044/TraceIQ
 - LSM-Tree Key-Value Store: https://github.com/Praj044/LSM-Storage-Engine
-- AI CyberShield: https://github.com/Praj044/AI-Cybershield
-- Wall Calendar: https://github.com/Praj044/Calendar
 - SEM Defect Classification: https://github.com/Praj044/Sem_Defect
-- SEM live app: https://infersem.streamlit.app/
+- AI CyberShield: https://github.com/Praj044/AI-Cybershield
+- Calendar: https://github.com/Praj044/Calendar
+- SEM live demo: https://infersem.streamlit.app/
 
-## Notes
-Project metrics and experience descriptions are based on the portfolio owner's supplied SDE resume. The Earth globe and satellite-style telemetry are visual effects, not live satellite data.
+Project descriptions and metrics are intended to reflect the implementation and evaluation documented in the linked repositories.
