@@ -34,85 +34,61 @@
 </div>
 <script>
 (()=>{
-const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('world'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,dpr=1,frame=0,playing=false,paused=true,finished=false;
-const worldLength=5200,checkpoints=[
- {x:720,kicker:'CHECKPOINT 01 · THE DRIVER',title:'A little about me.',body:"I'm Prajjwal Gupta, a B.Tech student in Electronics & Communication Engineering (VLSI Design & Technology) at MAIT, GGSIPU. I enjoy building software from the inside out — from C++ systems to useful web applications.",chips:['MAIT · GGSIPU','CLASS OF 2027','DELHI, INDIA']},
- {x:1570,kicker:'CHECKPOINT 02 · FIELD EXPERIENCE',title:'Learned by doing.',body:'DRDO · SSPL — Project Intern (8 weeks, 2026). In a three-member team, I focused on ONNX model conversion, ONNX Runtime inference, benchmarking and the Streamlit application for SEM image-based defect classification. Earlier, I completed a Python Programming Internship at Cantilever.in.',chips:['DRDO · SSPL','ONNX RUNTIME','PYTHON','CANTILEVER.IN']},
- {x:2460,kicker:'CHECKPOINT 03 · SYSTEMS BUILD',title:'LSM-Tree Storage Engine',body:'A C++20 persistent key-value store built around skip-list memtables, a write-ahead log, SSTables, sparse indexes, Bloom filters, tombstones and size-tiered compaction. The project includes 44 tests.',chips:['C++20','STORAGE SYSTEMS','44 TESTS'],link:'https://github.com/Praj044/LSM-Storage-Engine',linkText:'VIEW SOURCE CODE'},
- {x:3370,kicker:'CHECKPOINT 04 · APPLIED ENGINEERING',title:'SEM Defect Classification',body:'An eight-class SEM image classification project. My contribution focused on ONNX export, ONNX Runtime inference, benchmarking and the Streamlit app. Reported evaluation: 98.02% validation accuracy and around 4.5× faster inference in the measured comparison.',chips:['PYTORCH','ONNX','STREAMLIT','98.02% ACCURACY'],link:'https://infersem.streamlit.app/',linkText:'OPEN LIVE DEMO'},
- {x:4260,kicker:'CHECKPOINT 05 · MORE BUILDS',title:'A few more things.',body:'TraceIQ — an API testing and regression detection platform (in progress). AI CyberShield — a phishing and security analysis tool. Calendar — a responsive calendar app with date-range selection, notes and seasonal themes.',chips:['TRACEIQ','AI CYBERSHIELD','CALENDAR'],link:'https://github.com/Praj044',linkText:'EXPLORE ALL PROJECTS'}
+const worldLength=5200;
+const checkpoints=[
+{x:720,title:'A little about me.',copy:'Prajjwal Gupta · MAIT, GGSIPU · B.Tech ECE (VLSI) · Class of 2027'},
+{x:1570,title:'Learned by doing.',copy:'DRDO SSPL · ONNX Runtime · Model benchmarking · Streamlit · Cantilever.in'},
+{x:2460,title:'LSM-Tree Storage Engine.',copy:'C++20 · WAL · SSTables · Bloom filters · Compaction · 44 tests'},
+{x:3370,title:'SEM Defect Classification.',copy:'8 classes · ONNX · Streamlit · 98.02% validation accuracy · ~4.5× faster inference'},
+{x:4260,title:'More builds.',copy:'TraceIQ (WIP) · AI CyberShield · Calendar'}
 ];
-let car={x:70,y:0,vx:0,vy:0,angle:0,wheel:0,onGround:false};let camera=0,gas=false,brake=false,jump=false,shown=0,last=0,coins=0,coinSet=new Set(),toastTimer=0;
-function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+let car={x:70,y:0,vx:0,vy:0,angle:0,wheel:0,onGround:true};
+let camera=0,gas=false,brake=false,jump=false,shown=0,coins=0,coinSet=new Set(),toastTimer=0;
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);resize();
 function terrain(x){return H*.73+Math.sin(x*.0031)*H*.095+Math.sin(x*.0082+1.1)*H*.035+Math.sin(x*.00115+2)*H*.045}
-function hillColor(){return '#344d48'}
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
-function drawSky(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#55c6f0');g.addColorStop(.53,'#b8e9e7');g.addColorStop(1,'#ffe3a1');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- let sx=W*.78,sy=H*.18,rad=Math.min(W,H)*.065;let glow=ctx.createRadialGradient(sx,sy,2,sx,sy,rad*2.8);glow.addColorStop(0,'#fffbd9cc');glow.addColorStop(1,'#fffbd900');ctx.fillStyle=glow;ctx.fillRect(sx-rad*3,sy-rad*3,rad*6,rad*6);ctx.fillStyle='#fff3b1';ctx.beginPath();ctx.arc(sx,sy,rad,0,Math.PI*2);ctx.fill();
- // drifting clouds
- for(let i=0;i<7;i++){let x=((i*223-camera*.12+frame*.22)%(W+250)+W+250)%(W+250)-100,y=H*(.12+(i%3)*.105);ctx.fillStyle='#ffffff9c';ctx.beginPath();ctx.ellipse(x,y,35,12,0,0,Math.PI*2);ctx.ellipse(x+22,y-7,24,16,0,0,Math.PI*2);ctx.ellipse(x+46,y,30,12,0,0,Math.PI*2);ctx.fill()}
- for(let layer=0;layer<2;layer++){ctx.beginPath();ctx.moveTo(0,H*.68);for(let x=0;x<=W+20;x+=20){let y=H*(.48+layer*.075)+Math.sin((x+camera*(.08+layer*.08))*.004+layer)*H*.045+Math.sin(x*.012)*H*.012;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=layer?'#7ebd91':'#73aeb0';ctx.globalAlpha=layer?.65:.6;ctx.fill();ctx.globalAlpha=1}
+function drawSky(){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#55c6f0');g.addColorStop(.58,'#b8e9e7');g.addColorStop(1,'#ffe3a1');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const sx=W*.78,sy=H*.18,rad=Math.min(W,H)*.065,glow=ctx.createRadialGradient(sx,sy,2,sx,sy,rad*2.8);glow.addColorStop(0,'#fffbd9cc');glow.addColorStop(1,'#fffbd900');ctx.fillStyle=glow;ctx.fillRect(sx-rad*3,sy-rad*3,rad*6,rad*6);ctx.fillStyle='#fff3b1';ctx.beginPath();ctx.arc(sx,sy,rad,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<7;i++){const x=((i*223-camera*.12+frame*.22)%(W+250)+W+250)%(W+250)-100,y=H*(.12+(i%3)*.105);ctx.fillStyle='#ffffff9c';ctx.beginPath();ctx.ellipse(x,y,35,12,0,0,Math.PI*2);ctx.ellipse(x+22,y-7,24,16,0,0,Math.PI*2);ctx.ellipse(x+46,y,30,12,0,0,Math.PI*2);ctx.fill()}
+ for(let layer=0;layer<2;layer++){ctx.beginPath();ctx.moveTo(0,H*.68);for(let x=0;x<=W+20;x+=20){const y=H*(.48+layer*.075)+Math.sin((x+camera*(.08+layer*.08))*.004+layer)*H*.045+Math.sin(x*.012)*H*.012;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=layer?'#7ebd91':'#73aeb0';ctx.globalAlpha=layer?.65:.6;ctx.fill();ctx.globalAlpha=1}
 }
-function drawTerrain(){let start=Math.floor(camera/12)*12;ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W+20;sx+=8){let wx=sx+camera;ctx.lineTo(sx,terrain(wx))}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle='#4c6b4e';ctx.fill();ctx.beginPath();for(let sx=0;sx<=W+20;sx+=8){let y=terrain(sx+camera);if(sx===0)ctx.moveTo(sx,y);else ctx.lineTo(sx,y)}ctx.strokeStyle='#c3cb87';ctx.lineWidth=4;ctx.stroke();
- // grass texture
- for(let wx=Math.floor(start/70)*70;wx<camera+W;wx+=70){let sx=wx-camera,y=terrain(wx);ctx.strokeStyle='#a4b879aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,y-1);ctx.lineTo(sx-3,y-8);ctx.moveTo(sx,y-1);ctx.lineTo(sx+4,y-7);ctx.stroke()}
+function drawTerrain(){ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W+12;sx+=8)ctx.lineTo(sx,terrain(sx+camera));ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle='#4c6b4e';ctx.fill();ctx.beginPath();for(let sx=0;sx<=W+12;sx+=8){const y=terrain(sx+camera);if(!sx)ctx.moveTo(sx,y);else ctx.lineTo(sx,y)}ctx.strokeStyle='#c3cb87';ctx.lineWidth=4;ctx.stroke();
+ for(let wx=Math.floor(camera/70)*70;wx<camera+W;wx+=70){const sx=wx-camera,y=terrain(wx);ctx.strokeStyle='#a4b879aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,y-1);ctx.lineTo(sx-3,y-8);ctx.moveTo(sx,y-1);ctx.lineTo(sx+4,y-7);ctx.stroke()}
 }
-function drawCheckpointMarkers(){checkpoints.forEach((cp,i)=>{let sx=cp.x-camera;if(sx<-160||sx>W+160)return;let y=terrain(cp.x);ctx.fillStyle='#246a57';ctx.fillRect(sx-4,y-78,8,78);ctx.fillStyle='#f8f0c7';ctx.fillRect(sx-57,y-112,118,38);ctx.fillStyle='#e97845';ctx.fillRect(sx-57,y-112,118,7);ctx.fillStyle='#234451';ctx.font='bold 9px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.fillText('CHECKPOINT '+(i+1),sx+2,y-96);ctx.font='bold 8px monospace';ctx.fillText(['ABOUT ME','EXPERIENCE','LSM STORAGE','SEM PROJECT','MORE BUILDS'][i],sx+2,y-82);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,y-118,5,0,Math.PI*2);ctx.fill()})}
-function drawScenery(){for(let x=Math.floor(camera/170)*170;x<camera+W+180;x+=170){let sx=x-camera,y=terrain(x);if(Math.abs(x-car.x)<95)continue;ctx.fillStyle='#347a55';ctx.beginPath();ctx.moveTo(sx,y-9);ctx.lineTo(sx-17,y-48);ctx.lineTo(sx-6,y-43);ctx.lineTo(sx-24,y-69);ctx.lineTo(sx,y-59);ctx.lineTo(sx+22,y-76);ctx.lineTo(sx+11,y-44);ctx.lineTo(sx+25,y-49);ctx.lineTo(sx+8,y-9);ctx.closePath();ctx.fill();ctx.fillStyle='#8c5c3c';ctx.fillRect(sx-3,y-12,6,12)}
-}
-function drawWheel(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='#101720';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aab4b4';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#d8e1d5';ctx.lineWidth=2;for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*.7,0);ctx.stroke()}ctx.fillStyle='#d6f36a';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore()}
-function drawCar(){let sx=car.x-camera,ground=terrain(car.x),sy=car.y;ctx.save();ctx.translate(sx,sy);ctx.rotate(car.angle);ctx.shadowColor='#10182088';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
- // suspension
- ctx.strokeStyle='#28323b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-25,5);ctx.lineTo(-27,20);ctx.moveTo(28,5);ctx.lineTo(29,20);ctx.stroke();
- // chassis
- roundRect(-42,-15,86,25,8,'#e77d43','#713f35');roundRect(-27,-32,48,22,7,'#f5a45f','#713f35');ctx.fillStyle='#253b4a';ctx.beginPath();ctx.moveTo(-19,-29);ctx.lineTo(-12,-45);ctx.lineTo(10,-45);ctx.lineTo(20,-29);ctx.closePath();ctx.fill();ctx.fillStyle='#e9f0db';ctx.fillRect(-9,-42,15,10);
- ctx.fillStyle='#ffe5a3';ctx.fillRect(37,-8,5,5);ctx.fillStyle='#b64d3f';ctx.fillRect(-43,-8,5,5);
- ctx.shadowBlur=0;drawWheel(-26,12,12,car.wheel);drawWheel(29,12,12,car.wheel);ctx.restore()}
-function drawCoins(){for(let x=350;x<worldLength;x+=155){let sx=x-camera;if(sx<0||sx>W)continue;let y=terrain(x)-48-Math.sin(frame*.04+x)*5;ctx.save();ctx.translate(sx,y);ctx.rotate(Math.sin(frame*.08+x)*.22);ctx.fillStyle='#ffcc39';ctx.beginPath();ctx.ellipse(0,0,7+Math.abs(Math.sin(frame*.08+x))*3,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff6a8';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff7c4';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('
-function draw(){drawSky();drawCoins();drawTerrain();drawScenery();drawCheckpointMarkers();drawCar()}
-function update(dt){if(!playing||paused)return;dt=Math.min(dt,.035);let slope=(terrain(car.x+8)-terrain(car.x-8))/16;let accel=gas?500:0,reverse=brake?380:0;car.vx+=(accel-reverse)*dt;car.vx+=slope*180*dt;car.vx*=Math.pow(.985,dt*60);car.vx=Math.max(-110,Math.min(440,car.vx));car.x+=car.vx*dt;if(car.x<0){car.x=0;car.vx=0}
+function drawScenery(){for(let x=Math.floor(camera/170)*170;x<camera+W+180;x+=170){const sx=x-camera,y=terrain(x);if(Math.abs(x-car.x)<95)continue;ctx.fillStyle='#347a55';ctx.beginPath();ctx.moveTo(sx,y-9);ctx.lineTo(sx-17,y-48);ctx.lineTo(sx-6,y-43);ctx.lineTo(sx-24,y-69);ctx.lineTo(sx,y-59);ctx.lineTo(sx+22,y-76);ctx.lineTo(sx+11,y-44);ctx.lineTo(sx+25,y-49);ctx.lineTo(sx+8,y-9);ctx.closePath();ctx.fill();ctx.fillStyle='#8c5c3c';ctx.fillRect(sx-3,y-12,6,12)}}
+function drawMarkers(){checkpoints.forEach((cp,i)=>{const sx=cp.x-camera;if(sx<-150||sx>W+150)return;const y=terrain(cp.x);ctx.fillStyle='#246a57';ctx.fillRect(sx-4,y-78,8,78);roundRect(sx-62,y-116,124,42,5,'#fff2c8','#fff');ctx.fillStyle='#e97845';ctx.fillRect(sx-62,y-116,124,7);ctx.fillStyle='#234451';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.fillText('CHECKPOINT '+(i+1),sx,y-99);ctx.font='bold 8px monospace';ctx.fillText(['ABOUT · MAIT 2027','DRDO · ONNX','C++20 · STORAGE','SEM · 8 CLASSES','MORE PROJECTS'][i],sx,y-83);ctx.textAlign='left'})}
+function drawWheel(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='#101720';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d8e1d5';ctx.lineWidth=2;ctx.stroke();for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*.7,0);ctx.stroke()}ctx.fillStyle='#d6f36a';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawCar(){ctx.save();ctx.translate(car.x-camera,car.y);ctx.rotate(car.angle);ctx.shadowColor='#10182088';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.strokeStyle='#28323b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-25,5);ctx.lineTo(-27,20);ctx.moveTo(28,5);ctx.lineTo(29,20);ctx.stroke();roundRect(-42,-15,86,25,8,'#e77d43','#713f35');roundRect(-27,-32,48,22,7,'#f5a45f','#713f35');ctx.fillStyle='#253b4a';ctx.beginPath();ctx.moveTo(-19,-29);ctx.lineTo(-12,-45);ctx.lineTo(10,-45);ctx.lineTo(20,-29);ctx.closePath();ctx.fill();ctx.fillStyle='#e9f0db';ctx.fillRect(-9,-42,15,10);ctx.shadowBlur=0;drawWheel(-26,12,12,car.wheel);drawWheel(29,12,12,car.wheel);ctx.restore()}
+function drawCoins(){for(let x=350;x<worldLength;x+=155){const sx=x-camera;if(sx<-20||sx>W+20||coinSet.has(x))continue;const y=terrain(x)-48-Math.sin(frame*.04+x)*5;ctx.save();ctx.translate(sx,y);ctx.rotate(Math.sin(frame*.08+x)*.22);ctx.fillStyle='#ffcc39';ctx.beginPath();ctx.ellipse(0,0,7+Math.abs(Math.sin(frame*.08+x))*3,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff6a8';ctx.lineWidth=2;ctx.stroke();ctx.restore()}}
+function draw(){drawSky();drawCoins();drawTerrain();drawScenery();drawMarkers();drawCar()}
+function showToast(title,copy){$('toast-title').textContent=title;$('toast-copy').textContent=copy;$('toast').classList.add('show');toastTimer=3.2}
+function finish(){if(finished)return;finished=true;paused=true;playing=false;$('progress').style.width='100%';$('finish').classList.remove('hidden')}
+function update(dt){if(!playing||paused)return;dt=Math.min(Math.max(dt,0),.035);const slope=(terrain(car.x+8)-terrain(car.x-8))/16;car.vx+=(gas?500:0)*(dt);car.vx-=(brake?380:0)*dt;car.vx+=slope*180*dt;car.vx*=Math.pow(.985,dt*60);car.vx=Math.max(-110,Math.min(440,car.vx));car.x=Math.max(0,Math.min(worldLength,car.x+car.vx*dt));
  if(car.onGround){car.y=terrain(car.x)-25;car.vy=0;car.angle+=(Math.atan2(terrain(car.x+12)-terrain(car.x-12),24)-car.angle)*Math.min(1,dt*8);if(jump){car.vy=-330;car.onGround=false;jump=false}}else{car.vy+=850*dt;car.y+=car.vy*dt;if(car.y>=terrain(car.x)-25){car.y=terrain(car.x)-25;car.vy=0;car.onGround=true}}
  car.wheel+=car.vx*dt/12;camera=Math.max(0,Math.min(worldLength-W*.55,car.x-W*.28));
  $('distance').textContent=String(Math.floor(car.x/10)).padStart(3,'0')+' m';$('checkpoint-count').textContent=shown+' / 5';$('coins').textContent=coins;$('speed').textContent=Math.round(Math.abs(car.vx)*.32)+' km/h';$('progress').style.width=(car.x/worldLength*100)+'%';
- if(shown<checkpoints.length&&car.x>=checkpoints[shown].x){showCheckpoint(shown);shown++;$('checkpoint-count').textContent=shown+' / 5'}
+ if(shown<checkpoints.length&&car.x>=checkpoints[shown].x){const cp=checkpoints[shown];showToast('CHECKPOINT '+String(shown+1).padStart(2,'0'),cp.copy);shown++;$('checkpoint-count').textContent=shown+' / 5'}
  for(let x=350;x<worldLength;x+=155){if(!coinSet.has(x)&&Math.abs(car.x-x)<25){coinSet.add(x);coins++;$('coins').textContent=coins;showToast('COIN +1','Nice driving!')}}
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
- if(car.x>=worldLength-200&&!finished){finish()}
+ if(car.x>=worldLength-200)finish()
 }
-function showToast(title,copy){$('toast-title').textContent=title;$('toast-copy').textContent=copy;$('toast').classList.add('show');toastTimer=3.2}
-function showCheckpoint(i){const cp=checkpoints[i];showToast('CHECKPOINT '+String(i+1).padStart(2,'0'),cp.title+' · portfolio unlocked')}
-function continueGame(){$('checkpoint-modal').classList.add('hidden');paused=false;gas=false;brake=false}
-function finish(){finished=true;paused=true;playing=false;$('finish').classList.remove('hidden');$('progress').style.width='100%'}
+function reset(){car={x:70,y:terrain(70)-25,vx:0,vy:0,angle:0,wheel:0,onGround:true};camera=0;shown=0;coins=0;coinSet.clear();toastTimer=0;finished=false;paused=true;gas=false;brake=false;jump=false;$('finish').classList.add('hidden');$('checkpoint-modal').classList.add('hidden');$('distance').textContent='000 m';$('checkpoint-count').textContent='0 / 5';$('coins').textContent='0';$('speed').textContent='0 km/h';$('progress').style.width='0%';$('toast').classList.remove('show')}
 function start(){reset();playing=true;paused=false;$('intro').classList.add('hidden')}
-function reset(){car={x:70,y:terrain(70)-25,vx:0,vy:0,angle:0,wheel:0,onGround:true};camera=0;shown=0;coins=0;coinSet.clear();toastTimer=0;finished=false;paused=true;$('finish').classList.add('hidden');$('checkpoint-modal').classList.add('hidden');$('distance').textContent='000 m';$('checkpoint-count').textContent='0 / 5';$('coins').textContent='0';$('progress').style.width='0%';$('toast').classList.remove('show')}
 function skip(){reset();shown=5;car.x=worldLength-250;camera=Math.max(0,car.x-W*.28);$('intro').classList.add('hidden');finish()}
-$('start').addEventListener('click',start);$('skip').addEventListener('click',skip);$('continue').addEventListener('click',continueGame);$('close-checkpoint').addEventListener('click',continueGame);$('replay').addEventListener('click',()=>{$('intro').classList.remove('hidden');reset()});
-function keydown(e){if(['ArrowRight','ArrowLeft','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=true;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brake=true;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')jump=true}function keyup(e){if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=false;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brake=false}addEventListener('keydown',keydown);addEventListener('keyup',keyup);addEventListener('blur',()=>{gas=false;brake=false});
-function bindButton(id,which){const b=$(id);const down=e=>{e.preventDefault();if(which==='gas')gas=true;else if(which==='brake')brake=true;else jump=true;b.classList.add('down')};const up=e=>{e.preventDefault();if(which==='gas')gas=false;else if(which==='brake')brake=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))}bindButton('gas','gas');bindButton('brake','brake');bindButton('jump-btn','jump');
-let prev=performance.now();function loop(now){const dt=(now-prev)/1000;prev=now;frame++;update(dt);draw();requestAnimationFrame(loop)}reset();requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>,0,3);ctx.restore()}}
-function draw(){drawSky();drawCoins();drawTerrain();drawCheckpointMarkers();drawCar()}
-function update(dt){if(!playing||paused)return;dt=Math.min(dt,.035);let slope=(terrain(car.x+8)-terrain(car.x-8))/16;let accel=gas?500:0,reverse=brake?380:0;car.vx+=(accel-reverse)*dt;car.vx+=slope*180*dt;car.vx*=Math.pow(.985,dt*60);car.vx=Math.max(-110,Math.min(440,car.vx));car.x+=car.vx*dt;if(car.x<0){car.x=0;car.vx=0}
- if(car.onGround){car.y=terrain(car.x)-25;car.vy=0;car.angle+=(Math.atan2(terrain(car.x+12)-terrain(car.x-12),24)-car.angle)*Math.min(1,dt*8);if(jump){car.vy=-330;car.onGround=false;jump=false}}else{car.vy+=850*dt;car.y+=car.vy*dt;if(car.y>=terrain(car.x)-25){car.y=terrain(car.x)-25;car.vy=0;car.onGround=true}}
- car.wheel+=car.vx*dt/12;camera=Math.max(0,Math.min(worldLength-W*.55,car.x-W*.28));
- $('distance').textContent=String(Math.floor(car.x/10)).padStart(3,'0')+' m';$('checkpoint-count').textContent=shown+' / 5';$('progress').style.width=(car.x/worldLength*100)+'%';
- if(shown<checkpoints.length&&car.x>=checkpoints[shown].x){paused=true;showCheckpoint(shown)}
- if(car.x>=worldLength-200&&!finished){finish()}
-}
-function showCheckpoint(i){const cp=checkpoints[i];$('cp-number').textContent=String(i+1).padStart(2,'0');$('cp-kicker').textContent=cp.kicker;$('cp-title').textContent=cp.title;$('cp-body').textContent=cp.body;$('cp-chips').innerHTML=cp.chips.map(x=>'<span class="chip">'+x+'</span>').join('');const link=$('cp-link');if(cp.link){link.href=cp.link;link.textContent=cp.linkText+' ↗';link.style.display='inline-block'}else link.style.display='none';$('checkpoint-modal').classList.remove('hidden');shown=i+1;$('checkpoint-count').textContent=shown+' / 5'}
-function continueGame(){$('checkpoint-modal').classList.add('hidden');paused=false;gas=false;brake=false}
-function finish(){finished=true;paused=true;playing=false;$('finish').classList.remove('hidden');$('progress').style.width='100%'}
-function start(){reset();playing=true;paused=false;$('intro').classList.add('hidden')}
-function reset(){car={x:70,y:terrain(70)-25,vx:0,vy:0,angle:0,wheel:0,onGround:true};camera=0;shown=0;finished=false;paused=true;$('finish').classList.add('hidden');$('checkpoint-modal').classList.add('hidden');$('distance').textContent='000 m';$('checkpoint-count').textContent='0 / 5';$('progress').style.width='0%'}
-function skip(){reset();shown=5;car.x=worldLength-250;camera=Math.max(0,car.x-W*.28);$('intro').classList.add('hidden');finish()}
-$('start').addEventListener('click',start);$('skip').addEventListener('click',skip);$('continue').addEventListener('click',continueGame);$('close-checkpoint').addEventListener('click',continueGame);$('replay').addEventListener('click',()=>{$('intro').classList.remove('hidden');reset()});
-function keydown(e){if(['ArrowRight','ArrowLeft','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=true;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brake=true;if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')jump=true}function keyup(e){if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=false;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')brake=false}addEventListener('keydown',keydown);addEventListener('keyup',keyup);addEventListener('blur',()=>{gas=false;brake=false});
-function bindButton(id,which){const b=$(id);const down=e=>{e.preventDefault();which==='gas'?gas=true:brake=true;b.classList.add('down')};const up=e=>{e.preventDefault();which==='gas'?gas=false:brake=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))}bindButton('gas','gas');bindButton('brake','brake');
-let prev=performance.now();function loop(now){const dt=(now-prev)/1000;prev=now;frame++;update(dt);draw();requestAnimationFrame(loop)}reset();requestAnimationFrame(loop);
+$('start').addEventListener('click',start);$('skip').addEventListener('click',skip);$('replay').addEventListener('click',()=>{$('intro').classList.remove('hidden');playing=false;reset()});
+function keydown(e){const k=e.key.toLowerCase();if(['arrowright','arrowleft','arrowup',' '].includes(k))e.preventDefault();if(k==='arrowright'||k==='d')gas=true;if(k==='arrowleft'||k==='a')brake=true;if(k===' '||k==='arrowup'||k==='w')jump=true}
+function keyup(e){const k=e.key.toLowerCase();if(k==='arrowright'||k==='d')gas=false;if(k==='arrowleft'||k==='a')brake=false}
+window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>{gas=false;brake=false});
+function bindButton(id,which){const b=$(id);const down=e=>{e.preventDefault();if(which==='gas')gas=true;else if(which==='brake')brake=true;else jump=true;b.classList.add('down')};const up=e=>{e.preventDefault();if(which==='gas')gas=false;if(which==='brake')brake=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))}
+bindButton('gas','gas');bindButton('brake','brake');bindButton('jump-btn','jump');
+let prev=performance.now();function loop(now){const dt=(now-prev)/1000;prev=now;frame++;update(dt);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
 })();
 </script>
 </body>
