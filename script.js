@@ -3,6 +3,8 @@ const themeButton = document.querySelector('.theme-toggle');
 const menuButton = document.querySelector('.menu-toggle');
 const siteNav = document.querySelector('.site-nav');
 const toast = document.querySelector('.toast');
+const pageProgress = document.querySelector('.page-progress span');
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
 function showToast(message) {
   toast.textContent = message;
@@ -16,7 +18,18 @@ themeButton.addEventListener('click', () => {
   root.dataset.theme = isDark ? 'dark' : 'light';
   themeButton.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   themeButton.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  themeButton.querySelector('span').textContent = isDark ? 'â˜¼' : 'â—';
+  themeColor.content = isDark ? '#0d1022' : '#f6f4ee';
 });
+
+function updatePageProgress() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+  pageProgress.style.width = `${Math.min(1, Math.max(0, progress)) * 100}%`;
+}
+window.addEventListener('scroll', updatePageProgress, { passive: true });
+window.addEventListener('resize', updatePageProgress);
+updatePageProgress();
 
 menuButton.addEventListener('click', () => {
   const isOpen = menuButton.getAttribute('aria-expanded') !== 'true';
@@ -58,6 +71,26 @@ document.querySelectorAll('.details-toggle').forEach((button) => {
   });
 });
 
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  root.classList.add('has-reveal');
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+}
+
+document.querySelectorAll('.project-card').forEach((card) => {
+  card.addEventListener('pointermove', (event) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  });
+});
+
 const assistant = document.querySelector('.assistant');
 const assistantLauncher = assistant.querySelector('.assistant-launcher');
 const assistantPanel = assistant.querySelector('.assistant-panel');
@@ -74,6 +107,13 @@ function setAssistantOpen(isOpen) {
 
 assistantLauncher.addEventListener('click', () => setAssistantOpen(assistantPanel.hidden));
 assistantClose.addEventListener('click', () => setAssistantOpen(false));
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  setAssistantOpen(false);
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.setAttribute('aria-label', 'Open navigation');
+  siteNav.classList.remove('is-open');
+});
 
 const guideCards = [
   {
