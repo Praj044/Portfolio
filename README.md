@@ -1,29 +1,21 @@
-# Prajjwal Gupta — Software Engineering Portfolio
+# Prajjwal Gupta â€” Portfolio redesign
 
-A responsive, single-page portfolio highlighting systems programming, backend engineering, applied ML and product development.
+A responsive, dependency-free portfolio site with a warm editorial layout, project filters, expandable project details, light/dark theme switching, mobile navigation, and an assistant panel.
 
-## Run locally
-Open `index.html` in a modern browser. The page is a static HTML/CSS/JavaScript site; Google Fonts load online.
+## Preview
 
-## Deploy with Vercel
-1. Import this repository: https://github.com/Praj044/Portfolio
-2. Framework preset: **Other**
-3. Build command: leave blank
-4. Output directory: `.`
-5. Install command: leave blank
-6. Deploy the project.
+Open `index.html` in a browser. The guided portfolio answers work in this preview without a server. The hosted AI endpoint runs as a Vercel serverless function.
 
-## Profile
-- GitHub: https://github.com/Praj044
-- LinkedIn: https://www.linkedin.com/in/prajjwal-gupta-20792b291
-- Email: p84610501@gmail.com
+## Enable hosted AI
 
-## Featured work
-- TraceIQ — API testing and regression detection: https://github.com/Praj044/TraceIQ
-- LSM-Tree Key-Value Store: https://github.com/Praj044/LSM-Storage-Engine
-- SEM Defect Classification: https://github.com/Praj044/Sem_Defect
-- AI CyberShield: https://github.com/Praj044/AI-Cybershield
-- Calendar: https://github.com/Praj044/Calendar
-- SEM live demo: https://infersem.streamlit.app/
+Deploy this folder as the site root on Vercel, then add `OPENAI_API_KEY` in the project's environment variables. The key is read only in `api/assistant.js` and never sent to the browser. You can optionally set `OPENAI_MODEL` to use a different Responses API model. Without the key, the assistant falls back to short answers based on the portfolio content.
 
-Project descriptions and metrics are intended to reflect the implementation and evaluation documented in the linked repositories.
+The endpoint uses the OpenAI Responses API and keeps the portfolio facts in its server-side prompt.
+
+## Files
+
+- `index.html` â€” semantic page structure and portfolio content
+- `styles.css` â€” color system, responsive layout, motion, and dark theme
+- `script.js` â€” navigation, filtering, project details, and assistant behavior
+- `api/assistant.js` â€” Vercel serverless AI endpoint
+
