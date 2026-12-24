@@ -1,96 +1,130 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101a2a">
-<meta name="description" content="Prajjwal Gupta — a playable portfolio adventure. Drive past 3D showcases for internships, projects and skills — turn around to revisit every panel.">
-<title>Prajjwal Gupta — The Portfolio Run</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--night:#6fc8ec;--ink:#fffdf0;--muted:#e5f3e9;--lime:#f4ec62;--orange:#ff8957;--panel:#246a76;--line:#ffffff45;--mono:"DM Mono",monospace;--sans:Manrope,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--sans)}body{user-select:none;-webkit-user-select:none}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
-#game{position:fixed;inset:0;background:linear-gradient(#54bce9,#b8e9e7 58%,#f8d78d)}canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;inset:0;pointer-events:none;padding:clamp(13px,2.5vw,30px);display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--lime);color:#192331;display:grid;place-items:center;font-weight:900;font-size:15px;box-shadow:0 5px 20px #0002}.brand-copy strong{display:block;font-size:12px;letter-spacing:-.2px}.brand-copy span{font:9px var(--mono);color:#e2e8d8;letter-spacing:1px}.stats{display:flex;gap:8px}.stat{background:#15546be0;border:1px solid #ffffff26;border-radius:8px;padding:8px 12px;min-width:88px;backdrop-filter:blur(8px)}.stat span{display:block;color:#b8c6c5;font:8px var(--mono);letter-spacing:1px;text-transform:uppercase}.stat b{display:block;font-size:13px;margin-top:2px}.progress{position:absolute;top:82px;left:50%;transform:translateX(-50%);width:min(340px,42vw);height:5px;background:#0b182a55;border-radius:9px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--lime);border-radius:9px;transition:width .2s}.toast{position:absolute;top:19%;left:50%;transform:translate(-50%,-12px);opacity:0;transition:.35s;display:flex;align-items:center;gap:12px;background:#fff8dff2;color:#23434b;border:2px solid #fff;border-radius:10px;padding:11px 16px;box-shadow:0 8px 28px #153c4c35;white-space:nowrap}.toast b{font:10px var(--mono);color:#dc6d37}.toast span{font-size:11px;font-weight:700}.toast.show{opacity:1;transform:translate(-50%,0)}.bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}.hint{font:9px var(--mono);letter-spacing:.7px;color:#f2f2e7;text-shadow:0 2px 5px #122}.controls{display:flex;gap:9px;pointer-events:auto}.control{width:62px;height:54px;border:1px solid #ffffff5c;background:#15546bd9;color:white;border-radius:12px;font-size:20px;backdrop-filter:blur(8px);touch-action:none}.control small{display:block;font:8px var(--mono);color:#c5d1d0;letter-spacing:1px}.control:active,.control.down{background:var(--lime);color:#172232}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#0b2934b8;backdrop-filter:blur(7px);transition:opacity .35s,visibility .35s}.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.panel{width:min(570px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#287b88f7,#164c66f7);border:1px solid #ffffff62;border-radius:18px;padding:clamp(23px,4vw,42px);box-shadow:0 25px 90px #0008;position:relative}.panel:before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,var(--lime),var(--orange),#89c5d1)}.eyebrow{font:9px var(--mono);letter-spacing:1.7px;text-transform:uppercase;color:var(--lime)}.panel h1,.panel h2{font-size:clamp(32px,6vw,54px);letter-spacing:-2.4px;line-height:.98;margin:14px 0 13px}.panel p{font-size:12px;color:#c2ccce;line-height:1.9;margin:0}.panel .sub{font:9px var(--mono);color:#a2b0b6;letter-spacing:1px;margin-top:22px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}.btn{border:1px solid #ffffff44;border-radius:7px;padding:11px 16px;font-size:11px;font-weight:700;color:#f4f3e8;background:#ffffff0c;transition:.2s}.btn.primary{background:var(--lime);border-color:var(--lime);color:#172333}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:17px}.chip{border:1px solid #ffffff28;border-radius:4px;padding:5px 8px;color:#dce4df;font:8px var(--mono)}.checkpoint-no{position:absolute;right:26px;top:23px;color:#ffffff18;font:700 65px var(--sans);letter-spacing:-5px}.modal-close{position:absolute;right:14px;top:12px;background:transparent;border:0;color:#9eacb6;font-size:20px}.mobile-note{display:none}
-@media(max-width:650px){.stats{gap:5px}.stat{min-width:65px;padding:7px 8px}.stat b{font-size:11px}.stat span{font-size:7px}.progress{top:77px}.hint{max-width:170px;line-height:1.7;font-size:8px}.control{width:55px;height:50px}.mobile-note{display:block}.brand-copy span{font-size:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<div id="game">
- <canvas id="world" aria-label="Playable side-scrolling portfolio game"></canvas>
- <div class="hud">
-  <div class="top">
-   <div class="brand"><div class="brand-mark">PG</div><div class="brand-copy"><strong>PRAJJWAL GUPTA</strong><span>THE PORTFOLIO RUN</span></div></div>
-   <div class="stats"><div class="stat"><span>Distance</span><b id="distance">000 m</b></div><div class="stat"><span>Checkpoints</span><b id="checkpoint-count">0 / 6</b></div><div class="stat"><span>Coins</span><b id="coins">0</b></div><div class="stat"><span>Speed</span><b id="speed">0 km/h</b></div></div>
-  </div>
-  <div class="progress"><i id="progress"></i></div>
-  <div class="toast" id="toast"><b id="toast-title">CHECKPOINT</b><span id="toast-copy">Portfolio unlocked</span></div><div class="bottom"><div class="hint" id="hint">← / → OR A / D TO DRIVE · SPACE TO JUMP<br>PASS THE 3D SHOWCASES · REVERSE TO SEE THEM AGAIN</div><div class="controls"><button class="control" id="brake" aria-label="Brake"><small>BRAKE</small>◀</button><button class="control" id="jump-btn" aria-label="Jump"><small>JUMP</small>⬆</button><button class="control" id="gas" aria-label="Accelerate"><small>DRIVE</small>▶</button></div></div>
- </div>
- <div class="overlay" id="intro"><div class="panel"><div class="eyebrow">A playable portfolio · 2026</div><h1>Ready for<br>the <span style="color:var(--lime)">portfolio run?</span></h1><p>Welcome to my little world. Take the wheel, cruise across sunny hills, collect coins and pass the 3D roadside showcases to explore my internships, projects and skills. Turn around any time to revisit every display. The finish line has all the ways to reach me.</p><div class="chips"><span class="chip">A / D OR ← / → DRIVE</span><span class="chip">SPACE JUMP</span><span class="chip">TOUCH CONTROLS ON MOBILE</span></div><div class="actions"><button class="btn primary" id="start">START ENGINE ↗</button><button class="btn" id="skip">SKIP TO PORTFOLIO</button></div><div class="sub">NO DOWNLOAD · JUST PLAY IN YOUR BROWSER</div></div></div>
- <div class="overlay hidden" id="checkpoint-modal"><div class="panel"><button class="modal-close" id="close-checkpoint" aria-label="Close">×</button><div class="checkpoint-no" id="cp-number">01</div><div class="eyebrow" id="cp-kicker">CHECKPOINT REACHED</div><h2 id="cp-title">The driver</h2><p id="cp-body"></p><div class="chips" id="cp-chips"></div><div class="actions"><button class="btn primary" id="continue">BACK TO THE ROAD →</button><a class="btn" id="cp-link" href="#" target="_blank" rel="noreferrer" style="display:none">EXPLORE ↗</a></div></div></div>
- <div class="overlay hidden" id="finish"><div class="panel"><div class="eyebrow">FINISH LINE · RUN COMPLETE</div><h2>You made it.<br><span style="color:var(--lime)">Let's connect.</span></h2><p>Thanks for taking the scenic route through my portfolio. If something here caught your eye, I'd love to hear from you.</p><div class="chips"><span class="chip">SOFTWARE ENGINEERING</span><span class="chip">BACKEND</span><span class="chip">SYSTEMS</span><span class="chip">INTERNSHIPS & OPPORTUNITIES</span></div><div class="actions"><a class="btn primary" href="mailto:p84610501@gmail.com">SEND AN EMAIL ↗</a><a class="btn" href="https://www.linkedin.com/in/prajjwal-gupta-20792b291" target="_blank" rel="noreferrer">LINKEDIN ↗</a><a class="btn" href="https://github.com/Praj044" target="_blank" rel="noreferrer">GITHUB ↗</a><button class="btn" id="replay">PLAY AGAIN ↻</button></div><div class="sub">PRAJJWAL GUPTA · DELHI, INDIA · CLASS OF 2027</div></div></div>
-</div>
-<script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const canvas=$('world'),ctx=canvas.getContext('2d');
-let W=innerWidth,H=innerHeight,dpr=1,frame=0,playing=false,paused=true,finished=false;
-const worldLength=6200;
-const checkpoints=[
-{x:720,title:'ABOUT THE DRIVER',tag:'01 · INTRO',lines:['Prajjwal Gupta','B.Tech ECE · VLSI Design & Technology','MAIT · GGSIPU · Class of 2027','Delhi, India']},
-{x:1570,title:'INTERNSHIP EXPERIENCE',tag:'02 · ON THE JOB',lines:['DRDO · SSPL — Project Intern · 8 weeks','ONNX conversion · Runtime · benchmarking','SEM classification · Streamlit application','Cantilever.in — Python Programming Intern']},
-{x:2460,title:'LSM-TREE STORAGE ENGINE',tag:'03 · C++ SYSTEMS PROJECT',lines:['C++20 persistent key-value store','Skip-list memtables · WAL · SSTables','Sparse indexes · Bloom filters · tombstones','Size-tiered compaction · 44 tests']},
-{x:3370,title:'SEM DEFECT CLASSIFICATION',tag:'04 · EDGE AI PROJECT',lines:['8 SEM defect categories','PyTorch → ONNX · ONNX Runtime','98.02% validation accuracy','~4.5× faster inference in benchmark']},
-{x:4260,title:'MORE PROJECTS',tag:'05 · THINGS I BUILT',lines:['TraceIQ — API testing & regression (WIP)','AI CyberShield — phishing & security tool','Calendar — date ranges · notes · themes','More source code: github.com/Praj044']},
-{x:5150,title:'TECH STACK & SKILLS',tag:'06 · TOOLKIT',lines:['Languages: C++ · Python · SQL','Backend: FastAPI · Spring Boot · REST','Frontend: React · Next.js · TypeScript','Data: PostgreSQL · SQLite · Supabase','Tools: Docker · Git · GitHub Actions · CMake','Core: DSA · OOP · DBMS · OS · Networks']}
-];
-let car={x:70,y:0,vx:0,vy:0,angle:0,wheel:0,onGround:true};
-let camera=0,gas=false,brake=false,jump=false,shown=0,coins=0,coinSet=new Set(),toastTimer=0;
-function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
-window.addEventListener('resize',resize);resize();
-function terrain(x){return H*.73+Math.sin(x*.0031)*H*.095+Math.sin(x*.0082+1.1)*H*.035+Math.sin(x*.00115+2)*H*.045}
-function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
-function drawSky(){
- const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#55c6f0');g.addColorStop(.58,'#b8e9e7');g.addColorStop(1,'#ffe3a1');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const sx=W*.78,sy=H*.18,rad=Math.min(W,H)*.065,glow=ctx.createRadialGradient(sx,sy,2,sx,sy,rad*2.8);glow.addColorStop(0,'#fffbd9cc');glow.addColorStop(1,'#fffbd900');ctx.fillStyle=glow;ctx.fillRect(sx-rad*3,sy-rad*3,rad*6,rad*6);ctx.fillStyle='#fff3b1';ctx.beginPath();ctx.arc(sx,sy,rad,0,Math.PI*2);ctx.fill();
- for(let i=0;i<7;i++){const x=((i*223-camera*.12+frame*.22)%(W+250)+W+250)%(W+250)-100,y=H*(.12+(i%3)*.105);ctx.fillStyle='#ffffff9c';ctx.beginPath();ctx.ellipse(x,y,35,12,0,0,Math.PI*2);ctx.ellipse(x+22,y-7,24,16,0,0,Math.PI*2);ctx.ellipse(x+46,y,30,12,0,0,Math.PI*2);ctx.fill()}
- for(let layer=0;layer<2;layer++){ctx.beginPath();ctx.moveTo(0,H*.68);for(let x=0;x<=W+20;x+=20){const y=H*(.48+layer*.075)+Math.sin((x+camera*(.08+layer*.08))*.004+layer)*H*.045+Math.sin(x*.012)*H*.012;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=layer?'#7ebd91':'#73aeb0';ctx.globalAlpha=layer?.65:.6;ctx.fill();ctx.globalAlpha=1}
-}
-function drawTerrain(){ctx.beginPath();ctx.moveTo(0,H);for(let sx=0;sx<=W+12;sx+=8)ctx.lineTo(sx,terrain(sx+camera));ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle='#4c6b4e';ctx.fill();ctx.beginPath();for(let sx=0;sx<=W+12;sx+=8){const y=terrain(sx+camera);if(!sx)ctx.moveTo(sx,y);else ctx.lineTo(sx,y)}ctx.strokeStyle='#c3cb87';ctx.lineWidth=4;ctx.stroke();
- for(let wx=Math.floor(camera/70)*70;wx<camera+W;wx+=70){const sx=wx-camera,y=terrain(wx);ctx.strokeStyle='#a4b879aa';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,y-1);ctx.lineTo(sx-3,y-8);ctx.moveTo(sx,y-1);ctx.lineTo(sx+4,y-7);ctx.stroke()}
-}
-function drawScenery(){for(let x=Math.floor(camera/170)*170;x<camera+W+180;x+=170){const sx=x-camera,y=terrain(x);if(Math.abs(x-car.x)<95)continue;ctx.fillStyle='#347a55';ctx.beginPath();ctx.moveTo(sx,y-9);ctx.lineTo(sx-17,y-48);ctx.lineTo(sx-6,y-43);ctx.lineTo(sx-24,y-69);ctx.lineTo(sx,y-59);ctx.lineTo(sx+22,y-76);ctx.lineTo(sx+11,y-44);ctx.lineTo(sx+25,y-49);ctx.lineTo(sx+8,y-9);ctx.closePath();ctx.fill();ctx.fillStyle='#8c5c3c';ctx.fillRect(sx-3,y-12,6,12)}}
-function drawMarkers(){checkpoints.forEach((cp,i)=>{const sx=cp.x-camera;if(sx<-240||sx>W+240)return;const ground=terrain(cp.x),mobile=W<650,cw=mobile?270:350,ch=mobile?180:194,x=sx-cw/2,y=ground-ch-38;ctx.save();ctx.shadowColor='#173c43aa';ctx.shadowBlur=22;ctx.shadowOffsetY=12;ctx.fillStyle='#174b56';ctx.beginPath();ctx.moveTo(x+12,y+8);ctx.lineTo(x+cw+12,y-2);ctx.lineTo(x+cw+12,y+ch-2);ctx.lineTo(x+12,y+ch+8);ctx.closePath();ctx.fill();const grad=ctx.createLinearGradient(x,y,x+cw,y+ch);grad.addColorStop(0,'#f7fff0f5');grad.addColorStop(1,'#c7f0e8f2');ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+cw,y);ctx.lineTo(x+cw-8,y+ch);ctx.lineTo(x-8,y+ch);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=i%2?'#e97845':'#d6c84f';ctx.fillRect(x,y,cw,7);ctx.fillStyle='#173e4a';ctx.font='bold '+(mobile?8:9)+'px monospace';ctx.textAlign='left';ctx.fillText(cp.tag,x+13,y+22);ctx.fillStyle='#1b5360';ctx.font='800 '+(mobile?12:15)+'px Manrope, sans-serif';ctx.fillText(cp.title,x+13,y+44);ctx.strokeStyle='#8bb9ad';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+13,y+53);ctx.lineTo(x+cw-13,y+53);ctx.stroke();ctx.fillStyle='#294f55';ctx.font=(mobile?'8':'9')+'px monospace';let yy=y+70;cp.lines.forEach(line=>{ctx.fillText('› '+line,x+13,yy);yy+=mobile?15:17});ctx.fillStyle='#27634f';ctx.beginPath();ctx.moveTo(sx-5,ground-3);ctx.lineTo(sx-3,y+ch-5);ctx.lineTo(sx+3,y+ch-5);ctx.lineTo(sx+5,ground-3);ctx.closePath();ctx.fill();ctx.fillStyle='#f9e88a';ctx.beginPath();ctx.arc(sx,y-8+Math.sin(frame*.07+i)*3,5,0,Math.PI*2);ctx.fill();ctx.restore()})}
-function drawWheel(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle='#101720';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d8e1d5';ctx.lineWidth=2;ctx.stroke();for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*.7,0);ctx.stroke()}ctx.fillStyle='#d6f36a';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore()}
-function drawCar(){ctx.save();ctx.translate(car.x-camera,car.y);ctx.rotate(car.angle);ctx.shadowColor='#10182088';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.strokeStyle='#28323b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-25,5);ctx.lineTo(-27,20);ctx.moveTo(28,5);ctx.lineTo(29,20);ctx.stroke();roundRect(-42,-15,86,25,8,'#e77d43','#713f35');roundRect(-27,-32,48,22,7,'#f5a45f','#713f35');ctx.fillStyle='#253b4a';ctx.beginPath();ctx.moveTo(-19,-29);ctx.lineTo(-12,-45);ctx.lineTo(10,-45);ctx.lineTo(20,-29);ctx.closePath();ctx.fill();ctx.fillStyle='#e9f0db';ctx.fillRect(-9,-42,15,10);ctx.shadowBlur=0;drawWheel(-26,12,12,car.wheel);drawWheel(29,12,12,car.wheel);ctx.restore()}
-function drawCoins(){for(let x=350;x<worldLength;x+=155){const sx=x-camera;if(sx<-20||sx>W+20||coinSet.has(x))continue;const y=terrain(x)-48-Math.sin(frame*.04+x)*5;ctx.save();ctx.translate(sx,y);ctx.rotate(Math.sin(frame*.08+x)*.22);ctx.fillStyle='#ffcc39';ctx.beginPath();ctx.ellipse(0,0,7+Math.abs(Math.sin(frame*.08+x))*3,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff6a8';ctx.lineWidth=2;ctx.stroke();ctx.restore()}}
-function draw(){drawSky();drawCoins();drawTerrain();drawScenery();drawMarkers();drawCar()}
-function showToast(title,copy){$('toast-title').textContent=title;$('toast-copy').textContent=copy;$('toast').classList.add('show');toastTimer=3.2}
-function finish(){if(finished)return;finished=true;paused=true;playing=false;$('progress').style.width='100%';$('finish').classList.remove('hidden')}
-function update(dt){if(!playing||paused)return;dt=Math.min(Math.max(dt,0),.035);const slope=(terrain(car.x+8)-terrain(car.x-8))/16;car.vx+=(gas?500:0)*(dt);car.vx-=(brake?380:0)*dt;car.vx+=slope*180*dt;car.vx*=Math.pow(.985,dt*60);car.vx=Math.max(-110,Math.min(440,car.vx));car.x=Math.max(0,Math.min(worldLength,car.x+car.vx*dt));
- if(car.onGround){car.y=terrain(car.x)-25;car.vy=0;car.angle+=(Math.atan2(terrain(car.x+12)-terrain(car.x-12),24)-car.angle)*Math.min(1,dt*8);if(jump){car.vy=-330;car.onGround=false;jump=false}}else{car.vy+=850*dt;car.y+=car.vy*dt;if(car.y>=terrain(car.x)-25){car.y=terrain(car.x)-25;car.vy=0;car.onGround=true}}
- car.wheel+=car.vx*dt/12;camera=Math.max(0,Math.min(worldLength-W*.55,car.x-W*.28));
- $('distance').textContent=String(Math.floor(car.x/10)).padStart(3,'0')+' m';$('checkpoint-count').textContent=shown+' / 6';$('coins').textContent=coins;$('speed').textContent=Math.round(Math.abs(car.vx)*.32)+' km/h';$('progress').style.width=(car.x/worldLength*100)+'%';
- if(shown<checkpoints.length&&car.x>=checkpoints[shown].x){const cp=checkpoints[shown];showToast('CHECKPOINT '+String(shown+1).padStart(2,'0'),cp.copy);shown++;$('checkpoint-count').textContent=shown+' / 6'}
- for(let x=350;x<worldLength;x+=155){if(!coinSet.has(x)&&Math.abs(car.x-x)<25){coinSet.add(x);coins++;$('coins').textContent=coins;showToast('COIN +1','Nice driving!')}}
- if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
- if(car.x>=worldLength-200)finish()
-}
-function reset(){car={x:70,y:terrain(70)-25,vx:0,vy:0,angle:0,wheel:0,onGround:true};camera=0;shown=0;coins=0;coinSet.clear();toastTimer=0;finished=false;paused=true;gas=false;brake=false;jump=false;$('finish').classList.add('hidden');$('checkpoint-modal').classList.add('hidden');$('distance').textContent='000 m';$('checkpoint-count').textContent='0 / 6';$('coins').textContent='0';$('speed').textContent='0 km/h';$('progress').style.width='0%';$('toast').classList.remove('show')}
-function start(){reset();playing=true;paused=false;$('intro').classList.add('hidden')}
-function skip(){reset();shown=6;car.x=worldLength-250;camera=Math.max(0,car.x-W*.28);$('intro').classList.add('hidden');finish()}
-$('start').addEventListener('click',start);$('skip').addEventListener('click',skip);$('replay').addEventListener('click',()=>{$('intro').classList.remove('hidden');playing=false;reset()});
-function keydown(e){const k=e.key.toLowerCase();if(['arrowright','arrowleft','arrowup',' '].includes(k))e.preventDefault();if(k==='arrowright'||k==='d')gas=true;if(k==='arrowleft'||k==='a')brake=true;if(k===' '||k==='arrowup'||k==='w')jump=true}
-function keyup(e){const k=e.key.toLowerCase();if(k==='arrowright'||k==='d')gas=false;if(k==='arrowleft'||k==='a')brake=false}
-window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>{gas=false;brake=false});
-function bindButton(id,which){const b=$(id);const down=e=>{e.preventDefault();if(which==='gas')gas=true;else if(which==='brake')brake=true;else jump=true;b.classList.add('down')};const up=e=>{e.preventDefault();if(which==='gas')gas=false;if(which==='brake')brake=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up))}
-bindButton('gas','gas');bindButton('brake','brake');bindButton('jump-btn','jump');
-let prev=performance.now();function loop(now){const dt=(now-prev)/1000;prev=now;frame++;update(dt);draw();requestAnimationFrame(loop)}
-reset();requestAnimationFrame(loop);
-})();
-</script>
-</body>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="description" content="Prajjwal Gupta â€” B.Tech ECE student at MAIT, GGSIPU, building backend systems, applied ML, and thoughtful web experiences." />
+    <title>Prajjwal Gupta â€” Developer & Systems Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Prajjwal Gupta, home">
+        <span class="brand-mark">PG</span>
+        <span class="brand-name">Prajjwal Gupta<span class="brand-dot">.</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#about">About</a>
+        <a class="nav-contact" href="#contact">Letâ€™s talk <span aria-hidden="true">â†—</span></a>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><span aria-hidden="true">â—</span></button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero section-wrap" id="home" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> B.TECH ECE Â· VLSI DESIGN Â· DELHI, INDIA</p>
+          <h1 id="hero-title">Curious mind.<br /><span>Solid systems.</span><i class="title-spark" aria-hidden="true">âœ³</i></h1>
+          <p class="hero-intro">Hey, Iâ€™m <strong>Prajjwal</strong> â€” an ECE student at MAIT, GGSIPU, who likes making complex things feel clear, useful, and a little more human.</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#work">Explore my work <span aria-hidden="true">â†˜</span></a>
+            <a class="text-link" href="mailto:p84610501@gmail.com">Get in touch <span aria-hidden="true">â†—</span></a>
+          </div>
+          <div class="hero-footnote"><span>CLASS OF 2027</span><span class="footnote-line"></span><span>BACKEND Â· ML Â· WEB</span></div>
+        </div>
+        <div class="hero-art" aria-label="A colorful abstract illustration representing software systems">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-sun"></div><div class="art-grid"></div>
+          <div class="art-terminal">
+            <div class="terminal-top"><span></span><span></span><span></span><b>curiosity.exe</b></div>
+            <div class="terminal-body"><p><i>01</i> build <em>with</em> purpose<span class="terminal-cursor">_</span></p><p><i>02</i> test <em>the</em> edges</p><p><i>03</i> make it <em>matter</em></p></div>
+          </div>
+          <div class="art-sticker sticker-top"><span>THINK</span><b>â†—</b></div>
+          <div class="art-sticker sticker-bottom"><strong>98.02%</strong><span>MODEL ACCURACY</span></div>
+          <div class="art-caption">A little logic,<br />a lot of curiosity.</div>
+        </div>
+        <a class="scroll-cue" href="#work"><span class="scroll-cue-dot"></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section class="section-wrap work-section" id="work" aria-labelledby="work-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / SELECTED WORK</p><h2 id="work-title">Ideas into <span>impact.</span></h2></div>
+          <p class="section-aside">A few projects across systems, applied ML, security, and small tools Iâ€™ve built along the way.</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter projects">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Everything <span>05</span></button>
+          <button class="filter-chip" type="button" data-filter="systems" aria-pressed="false">Systems</button>
+          <button class="filter-chip" type="button" data-filter="ml" aria-pressed="false">Applied ML</button>
+          <button class="filter-chip" type="button" data-filter="product" aria-pressed="false">Apps</button>
+          <button class="filter-chip" type="button" data-filter="security" aria-pressed="false">Security</button>
+        </div>
+        <div class="project-grid">
+          <article class="project-card project-lsm" data-category="systems">
+            <div class="project-visual lsm-visual"><span class="visual-label">01 / STORAGE SYSTEMS</span><div class="lsm-stack"><i></i><i></i><i></i><i></i></div><div class="lsm-arrow">â†˜</div><span class="visual-note">write<br />ahead</span></div>
+            <div class="project-info"><div class="project-meta"><span> C++20 Â· DATABASES</span><span>01</span></div><h3>LSM-Tree Storage Engine</h3><p>A persistent key-value store built around fast writes, efficient lookups, and practical storage design.</p><div class="tag-list"><span>C++20</span><span>Bloom filters</span><span>Compaction</span></div><button class="details-toggle" type="button" aria-expanded="false">Project details <span aria-hidden="true">ï¼‹</span></button><div class="project-details" hidden><p>Built with skip-list memtables, a write-ahead log, SSTables, and sparse indexes. Includes size-tiered compaction and 44 tests.</p></div></div>
+          </article>
+          <article class="project-card project-ml" data-category="ml">
+            <div class="project-visual ml-visual"><span class="visual-label">02 / EDGE AI</span><div class="scan-frame"><div class="scan-shape"></div><div class="scan-line"></div><span class="scan-coordinate">SEM / 08</span></div><div class="metric-pill">98.02% <small>VALIDATION</small></div></div>
+            <div class="project-info"><div class="project-meta"><span> PYTORCH â†’ ONNX</span><span>02</span></div><h3>SEM Defect Classification</h3><p>Classifying eight SEM defect categories and making model inference faster for practical use.</p><div class="tag-list"><span>PyTorch</span><span>ONNX Runtime</span><span>Streamlit</span></div><button class="details-toggle" type="button" aria-expanded="false">Project details <span aria-hidden="true">ï¼‹</span></button><div class="project-details" hidden><p>Converted a PyTorch model to ONNX, built a Streamlit application, and benchmarked about 4.5Ã— faster inference with 98.02% validation accuracy.</p></div></div>
+          </article>
+          <article class="project-card project-app" data-category="product">
+            <div class="project-visual app-visual"><span class="visual-label">03 / A SMALL HELPFUL TOOL</span><div class="calendar-window"><div class="calendar-heading"><b>JUNE 2026</b><span>â€¹ &nbsp; â€º</span></div><div class="calendar-days"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div><div class="calendar-dates"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="range-start">9</span><span class="range-day">10</span><span class="range-day">11</span><span class="range-end">12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div><div class="calendar-note"><span></span> Add a note for this date</div></div><span class="calendar-orbit"></span></div>
+            <div class="project-info"><div class="project-meta"><span> PRODUCTIVITY Â· WEB</span><span>03</span></div><h3>Calendar</h3><p>A calendar project with support for date ranges, notes, and themes.</p><div class="tag-list"><span>Date ranges</span><span>Notes</span><span>Themes</span></div><button class="details-toggle" type="button" aria-expanded="false">Project details <span aria-hidden="true">ï¼‹</span></button><div class="project-details" hidden><p>A personal calendar project focused on date ranges, notes, and theme choices.</p></div></div>
+          </article>
+          <article class="project-card project-trace" data-category="systems">
+            <div class="project-visual trace-visual"><span class="visual-label">04 / API QUALITY Â· WIP</span><div class="trace-window"><div class="trace-top"><i></i><i></i><i></i><b>traceiq</b></div><div class="trace-body"><span>GET /api/v1/items</span><b>200 OK</b><i></i><span>POST /api/v1/checkout</span><strong>REGRESSION CHECK</strong></div></div><div class="trace-arrow">â†—</div></div>
+            <div class="project-info"><div class="project-meta"><span> API TESTING Â· WIP</span><span>04</span></div><h3>TraceIQ</h3><p>An in-progress project focused on API testing and regression checks.</p><div class="tag-list"><span>API testing</span><span>Regression</span><span>Work in progress</span></div><button class="details-toggle" type="button" aria-expanded="false">Project details <span aria-hidden="true">ï¼‹</span></button><div class="project-details" hidden><p>TraceIQ is currently a work in progress. Its focus is API testing and regression checks.</p></div></div>
+          </article>
+          <article class="project-card project-cyber" data-category="security">
+            <div class="project-visual cyber-visual"><span class="visual-label">05 / AI + SECURITY</span><div class="cyber-shield"><span>âœ“</span></div><div class="cyber-node node-a"></div><div class="cyber-node node-b"></div><div class="cyber-node node-c"></div><div class="cyber-scan"></div><span class="cyber-caption">PHISHING CHECK</span></div>
+            <div class="project-info"><div class="project-meta"><span> AI Â· CYBERSECURITY</span><span>05</span></div><h3>AI CyberShield</h3><p>An AI and security focused project around phishing and online safety.</p><div class="tag-list"><span>AI</span><span>Phishing</span><span>Cybersecurity</span></div><button class="details-toggle" type="button" aria-expanded="false">Project details <span aria-hidden="true">ï¼‹</span></button><div class="project-details" hidden><p>AI CyberShield is a phishing and security tool project. See the GitHub profile for current source and progress.</p></div></div>
+          </article>
+        </div>
+        <p class="project-note">Want to dig into the code? <a href="https://github.com/Praj044" target="_blank" rel="noreferrer">Find me on GitHub â†—</a></p>
+      </section>
+
+      <section class="experience-section" id="experience" aria-labelledby="experience-title">
+        <div class="section-wrap experience-inner">
+          <div class="section-heading experience-heading"><div><p class="eyebrow">02 / EXPERIENCE</p><h2 id="experience-title">Learning by <span>building.</span></h2></div><p class="section-aside">Different teams, different problems â€” each one a chance to get a little better.</p></div>
+          <div class="experience-list">
+            <article class="experience-item"><div class="experience-index">01</div><div class="experience-main"><div class="experience-title-row"><h3>Project Intern <span>Â· DRDO SSPL</span></h3><span class="experience-length">8 WEEKS</span></div><p>Worked across SEM defect classification and model deployment. Explored PyTorch to ONNX conversion, runtime benchmarking, and a Streamlit application.</p><div class="experience-tags"><span>Applied ML</span><span>ONNX Runtime</span><span>Benchmarking</span></div></div><span class="experience-arrow" aria-hidden="true">â†—</span></article>
+            <article class="experience-item"><div class="experience-index">02</div><div class="experience-main"><div class="experience-title-row"><h3>Python Programming Intern <span>Â· Cantilever.in</span></h3><span class="experience-length">INTERNSHIP</span></div><p>Built programming fundamentals through hands-on Python work and practical problem solving.</p><div class="experience-tags"><span>Python</span><span>Problem solving</span></div></div><span class="experience-arrow" aria-hidden="true">â†—</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-wrap about-section" id="about" aria-labelledby="about-title">
+        <div class="about-copy"><p class="eyebrow">03 / A LITTLE ABOUT ME</p><h2 id="about-title">I like knowing <span>how it works.</span></h2><p>Iâ€™m studying B.Tech in Electronics and Communication Engineering, specializing in VLSI Design and Technology, at MAIT under GGSIPU.</p><p>Iâ€™m drawn to the layers beneath the interface â€” how data moves, how systems stay dependable, and how a small product decision can make technology feel simpler. Iâ€™m in the class of 2027, based in Delhi, India.</p><a class="text-link" href="mailto:p84610501@gmail.com">Have something interesting? Letâ€™s talk <span aria-hidden="true">â†—</span></a></div>
+        <div class="skills-panel"><div class="skills-top"><p class="eyebrow">MY TOOLBOX</p><span class="toolbox-star" aria-hidden="true">âœ³</span></div><div class="skill-group"><h3>LANGUAGES</h3><p>C++ <span>Â·</span> Python <span>Â·</span> SQL <span>Â·</span> TypeScript</p></div><div class="skill-group"><h3>BACKEND & DATA</h3><p>FastAPI <span>Â·</span> Spring Boot <span>Â·</span> PostgreSQL <span>Â·</span> SQLite <span>Â·</span> Supabase</p></div><div class="skill-group"><h3>FRONTEND</h3><p>React <span>Â·</span> Next.js <span>Â·</span> Streamlit</p></div><div class="skill-group"><h3>TOOLS & FOUNDATIONS</h3><p>Docker <span>Â·</span> Git <span>Â·</span> GitHub Actions <span>Â·</span> CMake</p><div class="foundation-tags"><span>DSA</span><span>OOP</span><span>DBMS</span><span>OS</span><span>Networks</span></div></div></div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="section-wrap contact-inner"><div><p class="eyebrow">04 / YOUR TURN</p><h2 id="contact-title">Good things start<br />with a <span>hello.</span></h2><p class="contact-copy">Open to internships, collaborations, and conversations about building useful software.</p><a class="button button-lime" href="mailto:p84610501@gmail.com">Say hello <span aria-hidden="true">â†—</span></a></div><div class="contact-orbit" aria-hidden="true"><span>LETâ€™S MAKE<br />SOMETHING<br /><b>MATTER.</b></span><i>â†—</i></div></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="section-wrap footer-inner"><a class="brand footer-brand" href="#home"><span class="brand-mark">PG</span><span class="brand-name">Prajjwal Gupta<span class="brand-dot">.</span></span></a><p>Made with curiosity in Delhi, India.</p><div class="social-links"><a href="https://github.com/Praj044" target="_blank" rel="noreferrer">GitHub â†—</a><a href="https://linkedin.com/in/prajjwal-gupta-20792b291" target="_blank" rel="noreferrer">LinkedIn â†—</a><a href="mailto:p84610501@gmail.com">Email â†—</a></div><span class="copyright">Â© 2026 Â· CLASS OF 2027</span></div></footer>
+
+    <aside class="assistant" aria-label="Portfolio guide">
+      <button class="assistant-launcher" type="button" aria-expanded="false" aria-controls="assistant-panel"><span class="assistant-spark" aria-hidden="true">âœ³</span><span class="assistant-launcher-label">Ask about my work</span><span class="assistant-launcher-arrow" aria-hidden="true">â†—</span></button>
+      <section class="assistant-panel" id="assistant-panel" hidden aria-labelledby="assistant-title">
+        <div class="assistant-head"><div><p class="eyebrow">AI PORTFOLIO GUIDE</p><h2 id="assistant-title">What would you like to know?</h2></div><button class="assistant-close" type="button" aria-label="Close portfolio guide">Ã—</button></div>
+        <div class="assistant-messages" aria-live="polite"><div class="assistant-message assistant-greeting">Hi! Ask about Prajjwalâ€™s projects, experience, skills, or how to get in touch.</div></div>
+        <div class="assistant-prompts"><button type="button" data-question="Tell me about the storage engine">Storage engine</button><button type="button" data-question="What ML work has he done?">ML work</button><button type="button" data-question="What is his experience?">Experience</button></div>
+        <form class="assistant-form"><label class="visually-hidden" for="assistant-input">Ask a question about Prajjwal</label><input id="assistant-input" autocomplete="off" placeholder="Ask a questionâ€¦" /><button type="submit" aria-label="Send question">â†‘</button></form>
+        <p class="assistant-footnote">Answers stay grounded in the portfolio. Add a server key to enable hosted AI.</p>
+      </section>
+    </aside>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
 </html>
+
