@@ -1,6 +1,6 @@
 # Prajjwal Gupta â€” Portfolio redesign
 
-A responsive, dependency-free portfolio site with a warm editorial layout, project filters, expandable project details, light/dark theme switching, mobile navigation, and an assistant panel.
+A responsive, dependency-free portfolio site with a midnight neon visual theme, layered motion and glow effects, a project metrics strip, project filters, expandable details, light/dark theme switching, mobile navigation, and an assistant panel.
 
 ## Preview
 
